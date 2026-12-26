@@ -11,6 +11,7 @@ local function resolve(buf)
   local name, model = options.provider, options.model
   if not name then name = providers.resolve_provider(buf, config) end
   assert(name, 'brief: no provider')
+  model = model or (options.models and options.models[name])
   if model == 'session' then model = providers.resolve_model(name, buf, config) end
   assert(model, 'brief: configure a model ID or session')
   return { provider = name, model = model }
@@ -57,9 +58,20 @@ end
 
 function M.setup(opts)
   opts = opts or {}
-  for key in pairs(opts) do assert(key == 'model' or key == 'provider', 'brief: unknown setting') end
-  assert(opts.provider == nil or vim.tbl_contains({ 'openai', 'anthropic', 'llamacpp' }, opts.provider), 'brief: invalid provider')
-  assert(opts.model == nil or (type(opts.model) == 'string' and opts.model ~= '' and not opts.model:find('[%s%c]')), 'brief: invalid model')
+  local providers = { 'openai', 'anthropic', 'llamacpp' }
+  local function validate(model)
+    assert(type(model) == 'string' and model ~= '' and not model:find('[%s%c]'), 'brief: invalid model')
+  end
+  for key in pairs(opts) do assert(key == 'model' or key == 'provider' or key == 'models', 'brief: unknown setting') end
+  assert(opts.provider == nil or vim.tbl_contains(providers, opts.provider), 'brief: invalid provider')
+  if opts.model ~= nil then validate(opts.model) end
+  if opts.models ~= nil then
+    assert(type(opts.models) == 'table', 'brief: expected provider models')
+    for provider, model in pairs(opts.models) do
+      assert(vim.tbl_contains(providers, provider), 'brief: invalid provider')
+      validate(model)
+    end
+  end
   assert(vim.deep_equal(registry.get('tool.brief'), installed), 'brief: tool name in use')
   if not installed then
     registry.define({ name = 'tool.brief', kind = 'tool', capability = 'net',

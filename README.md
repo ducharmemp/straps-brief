@@ -10,7 +10,7 @@ Add this directory and Straps to Neovim's runtime path. If your plugin manager s
 require('straps_brief').setup({ model = 'session' })
 ```
 
-Use a model ID to select another model. Set `provider` to `openai`, `anthropic` or `llamacpp` to override the session provider. Omit `model` for local selection alone. Both modes register under the `net` capability. Check `registry_list` for `brief`.
+Use a model ID to select another model. Set `provider` to `openai`, `anthropic` or `llamacpp` to override the session provider. Set `models` to choose a model per provider, for example `{ openai = 'gpt-6-luna', anthropic = 'claude-sonnet-5-6', llamacpp = 'session' }`. Omit `model` when using `models` because `model` takes precedence. Omit both for local selection alone. Both modes register under the `net` capability. Check `registry_list` for `brief`.
 
 ## Prepare a review
 

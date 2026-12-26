@@ -160,6 +160,33 @@ brief.setup({ model = 'session' })
 vim.b[buf].straps_openai_model = 'session-test'
 run()
 check(model == 'session-test')
+local routes = { openai = 'luna', anthropic = 'sonnet', llamacpp = 'session' }
+brief.setup({ models = routes })
+run()
+check(model == 'luna')
+local request = require('straps.model_request')
+local prepare, selected = request.prepare
+request.prepare = function(_, resolve)
+  selected = resolve()
+  return { request = function() return '[]' end }
+end
+vim.b[buf].straps_provider = 'anthropic'
+run()
+check(selected.provider == 'anthropic' and selected.model == 'sonnet')
+vim.b[buf].straps_provider = 'llamacpp'
+vim.b[buf].straps_llamacpp_model = 'local-test'
+run()
+check(selected.provider == 'llamacpp' and selected.model == 'local-test')
+brief.setup({ models = routes, provider = 'anthropic', model = 'explicit' })
+run()
+check(selected.provider == 'anthropic' and selected.model == 'explicit')
+check(not pcall(brief.setup, { models = { unknown = 'x' } }))
+check(not pcall(brief.setup, { models = { anthropic = 'bad id' } }))
+check(not pcall(brief.setup, { models = false }))
+request.prepare = prepare
+vim.b[buf].straps_provider = 'openai'
+brief.setup({ models = { anthropic = 'sonnet' } })
+refused('reviewer options')
 brief.setup()
 local before = requests
 refused('reviewer options')

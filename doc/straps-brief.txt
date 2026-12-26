@@ -8,8 +8,10 @@ SETUP >lua
     require('straps_brief').setup({ model = 'session' })
 <
 Call setup after Straps setup. Set model to a provider model ID or 'session'.
-Omit model for local use. The provider defaults to the session provider.
-Options for provider are openai, anthropic and llamacpp.
+The provider defaults to the session provider. Set models.openai,
+models.anthropic or models.llamacpp to choose a model per provider.
+An explicit model overrides those settings. Without a matching model,
+use local mode.
 
 ARGUMENTS
     task                Supply 1 to 4096 bytes of task text.
