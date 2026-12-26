@@ -1,0 +1,49 @@
+*straps-brief.txt*  Prepare a child task from Straps evidence
+
+                                                             *straps-brief*
+Straps users can preview a child task with excerpts from the calling session.
+Check omissions before passing the preview to spawn.
+
+SETUP >lua
+    require('straps_brief').setup({ model = 'session' })
+<
+Call setup after Straps setup. Set model to a provider model ID or 'session'.
+Omit model for local use. The provider defaults to the session provider.
+Options for provider are openai, anthropic and llamacpp.
+
+ARGUMENTS
+    task                Supply 1 to 4096 bytes of task text.
+    mode                Use local for input order or model for a ranked subset.
+    budget              Allow one byte per token. Straps' max_tool_result_bytes
+                        also limits the preview. Neither limit counts spawn's
+                        own instructions. The plugin does not tokenize text.
+    candidates          Supply 1 to 32 objects. Set block to a 1-based block
+                        number from transcript_excise list mode. To select a
+                        range, set start_line and end_line to inclusive line
+                        numbers in decoded block text, starting at 1. File
+                        line numbers and transcript markers do not count.
+                        Optional label values: requirement, constraint,
+                        source, attempt, question or evidence (default).
+    include_assistant   Set true to allow assistant blocks. Omit for reviews.
+
+Use user blocks or results from read_file, bash, run_in_terminal and
+run_quickfix. Avoid notices and archived or excised blocks. Confirm that
+historical output still applies. The plugin reads no current source files.
+
+MODEL SELECTION
+Use model mode from a parentless session. Review all candidate text and paths
+before approving disclosure. Exclude secrets. Straps limits the encoded
+request body to 32 KiB. Narrow ranges if the request exceeds the limit.
+The model returns an ordered array of candidate numbers. Brief rejects
+invalid answers and answers to requests whose session changed during
+selection. Editing the session after transmission cannot undo disclosure.
+Check the transcript and run brief again with current block numbers.
+
+PREVIEW
+Numbers in Selection refer to candidate positions, starting at 1. Each used
+excerpt includes its citation. The model omitted skip entries. A size entry
+exceeded the remaining budget. The tool tries later entries after a size
+omission. Increase budget or narrow ranges if required evidence is missing.
+The task and report must fit even when the preview contains no evidence.
+
+ vim:tw=78:ts=8:noet:ft=help:norl:
