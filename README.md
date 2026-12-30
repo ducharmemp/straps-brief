@@ -37,3 +37,7 @@ Check the selection report for omitted requirements. Verify cited lines against 
 ## Tests
 
 From this directory, run `bash tests/check.sh` with Straps in `../straps` or set `STRAPS_ROOT` to its absolute path. Compare the inversion count with the final passing count. Tests simulate the OpenAI transport.
+
+## License
+
+MIT, see `LICENSE`.
