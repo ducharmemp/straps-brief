@@ -29,7 +29,7 @@ reg.set_active_scope(buf)
 vim.b[buf].straps_provider = 'openai'
 local lines = { '%%[straps:system]%%', 'hidden', '%%[straps:user]%%', 'Keep this', 'Exclude this',
   '%%[straps:assistant]%%', 'diagnosis', '%%[straps:tool_use]%% {"name":"read_file","id":"a"}', '{"path":"a.lua"}',
-  '%%[straps:tool_use]%% {"name":"bash","id":"b"}', '{"command":"private"}', '%%[straps:tool_result]%% {"id":"b"}',
+  '%%[straps:tool_use]%% {"name":"bash","id":"b"}', '{"command":"private"}', '%%[straps:tool_result]%% {"id":"b","is_error":true,"exit":1}',
   'exit code: 1', '%%[straps:tool_result]%% {"id":"a"}', '  3\treturn π', '%%[straps:user]%%', '[straps] notice',
   '%%[straps:tool_use]%% {"name":"brief","id":"c"}', '{}' }
 state.replace_transcript(buf, lines)
@@ -45,7 +45,7 @@ end
 local out = run()
 check(out:find('constraint block=2 lines=1-1 user\nKeep this', 1, true))
 check(out:find('read_file call=4 path="a.lua"\n  3\treturn π', 1, true))
-check(out:find('bash call=5\nexit code: 1', 1, true))
+check(out:find('bash call=5 tool_error\nexit code: 1', 1, true))
 check(not out:find('Exclude this'))
 check(not out:find('private'))
 check(out:find('#1') < out:find('#2'))
